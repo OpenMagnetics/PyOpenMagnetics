@@ -264,6 +264,8 @@ json get_settings() {
     settingsJson["preferredCoreMaterialFerriteManufacturer"] = OpenMagnetics::settings.get_preferred_core_material_ferrite_manufacturer();
     settingsJson["preferredCoreMaterialPowderManufacturer"] = OpenMagnetics::settings.get_preferred_core_material_powder_manufacturer();
     settingsJson["coreCrossReferencerAllowDifferentCoreMaterialType"] = OpenMagnetics::settings.get_core_cross_referencer_allow_different_core_material_type();
+    // Proprietary core materials are hand-use only; advisers pick them only with this on.
+    settingsJson["useProprietaryMaterials"] = OpenMagnetics::settings.get_use_proprietary_materials();
 
     // Material data (ABT #2265)
     settingsJson["allowMaterialDataExtrapolation"] = OpenMagnetics::settings.get_allow_material_data_extrapolation();
@@ -470,6 +472,7 @@ static void apply_settings(json settingsJson, std::set<std::string>* checkedKeys
     if (has("preferredCoreMaterialFerriteManufacturer")) OpenMagnetics::settings.set_preferred_core_material_ferrite_manufacturer(settingsJson["preferredCoreMaterialFerriteManufacturer"]);
     if (has("preferredCoreMaterialPowderManufacturer")) OpenMagnetics::settings.set_preferred_core_material_powder_manufacturer(settingsJson["preferredCoreMaterialPowderManufacturer"]);
     if (has("coreCrossReferencerAllowDifferentCoreMaterialType")) OpenMagnetics::settings.set_core_cross_referencer_allow_different_core_material_type(settingsJson["coreCrossReferencerAllowDifferentCoreMaterialType"]);
+    if (has("useProprietaryMaterials")) OpenMagnetics::settings.set_use_proprietary_materials(settingsJson["useProprietaryMaterials"]);
 }
 
 void set_settings(json settingsJson) {
