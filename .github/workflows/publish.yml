@@ -306,7 +306,9 @@ jobs:
               npm install -g quicktype@23.2.6 && break
               if [ $i -lt 5 ]; then sleep 60; fi
             done
-          CIBW_ENVIRONMENT_MACOS: MACOSX_DEPLOYMENT_TARGET=15.0
+          # 2 jobs: the macos-15 runner has 7 GB and 3 cores; ninja's default (5) plus the nested
+          # Kirchhoff build swaps it, and the MKF advisers then take 20x longer than on Linux.
+          CIBW_ENVIRONMENT_MACOS: MACOSX_DEPLOYMENT_TARGET=15.0 CMAKE_BUILD_PARALLEL_LEVEL=2
           CIBW_BEFORE_BUILD: pip install --default-timeout=60 --retries 5 scikit-build-core "cmake<4" ninja pybind11
           CIBW_TEST_COMMAND: python -c "import PyOpenMagnetics; print(f'PyOpenMagnetics loaded successfully with {len(dir(PyOpenMagnetics))} functions')"
 
