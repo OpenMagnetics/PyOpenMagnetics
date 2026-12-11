@@ -57,8 +57,28 @@ json build_datasheet(json inputsJson, json magneticJson, json modelsData) {
     return result;
 }
 
-std::string export_magnetic_as_subcircuit(json magneticJson) {
-    // Returns the raw SPICE subcircuit netlist as a plain string. We must NOT
+// The simulator named by its MKF name (SIMBA, NgSpice, LtSpice, NL5, PLECS). An unknown name throws and lists the
+// valid ones, instead of MKF's generic "does not conform to schema".
+static OpenMagnetics::CircuitSimulatorExporterModels parse_circuit_simulator(const std::string& simulator) {
+    std::vector<std::string> names;
+    for (auto model : magic_enum::enum_values<OpenMagnetics::CircuitSimulatorExporterModels>()) {
+        json name;
+        OpenMagnetics::to_json(name, model);
+        if (name == simulator) {
+            return model;
+        }
+        names.push_back(name.get<std::string>());
+    }
+    std::string valid;
+    for (const auto& name : names) {
+        valid += (valid.empty() ? "" : ", ") + name;
+    }
+    throw std::invalid_argument("Unknown circuit simulator '" + simulator + "'; valid names are: " + valid);
+}
+
+std::string export_magnetic_as_subcircuit(json magneticJson, std::string simulator,
+                                          std::optional<double> frequency, std::optional<double> temperature) {
+    // Returns the subcircuit as a plain string. We must NOT
     // return nlohmann::ordered_json here: pybind11_json registers a caster for
     // nlohmann::json (std::map) but none for ordered_json (ordered_map), so any
     // ordered_json return value is unconvertible to a Python type and raises on
@@ -66,13 +86,16 @@ std::string export_magnetic_as_subcircuit(json magneticJson) {
     // translates std::exception → RuntimeError) instead of returning an in-band
     // error value that the caller would write out as if it were a valid netlist.
     //
-    // Use the NGSPICE exporter (not the default SIMBA model, which emits Simba
-    // component JSON): consumers of this binding need a real ".subckt ... .ends"
+    // The simulator defaults to NgSpice (not MKF's default SIMBA model, which emits Simba
+    // component JSON): existing consumers of this binding need a real ".subckt ... .ends"
     // SPICE subcircuit (e.g. the MAS MKF_MODEL path stamps it into
-    // magnetic.modelOutputs.spiceSubcircuit).
+    // magnetic.modelOutputs.spiceSubcircuit). Frequency and temperature, when not given, are
+    // the ones MKF's exporter uses (Defaults: measurementFrequency, ambientTemperature).
     OpenMagnetics::Magnetic magnetic(magneticJson);
-    return OpenMagnetics::CircuitSimulatorExporter(OpenMagnetics::CircuitSimulatorExporterModels::NGSPICE)
-        .export_magnetic_as_subcircuit(magnetic);
+    OpenMagnetics::CircuitSimulatorExporter exporter(parse_circuit_simulator(simulator));
+    return exporter.export_magnetic_as_subcircuit(magnetic,
+        frequency ? *frequency : OpenMagnetics::defaults.measurementFrequency,
+        temperature ? *temperature : OpenMagnetics::defaults.ambientTemperature);
 }
 
 json mas_autocomplete(json masJson, json configuration) {
@@ -445,10 +468,10 @@ json calculate_capacitance_models_between_windings(double /*energy*/, double /*v
                              "(StrayCapacitance no longer provides the six-capacitor / tripole model).");
 }
 
-json export_magnetic_as_symbol(json magneticJson, json inputsJson) {
+json export_magnetic_as_symbol(json magneticJson, json inputsJson, std::string simulator) {
     OpenMagnetics::Magnetic magnetic(magneticJson);
     OpenMagnetics::Inputs inputs(inputsJson);
-    auto result = OpenMagnetics::CircuitSimulatorExporter().export_magnetic_as_symbol(magnetic);
+    auto result = OpenMagnetics::CircuitSimulatorExporter(parse_circuit_simulator(simulator)).export_magnetic_as_symbol(magnetic);
     json resultJson;
     resultJson["data"] = result;
     return resultJson;
@@ -513,17 +536,23 @@ void register_simulation_bindings(py::module& m) {
         py::call_guard<py::gil_scoped_release>());
 
     m.def("export_magnetic_as_subcircuit", &export_magnetic_as_subcircuit,
+        py::arg("magnetic_json"),
+        py::arg("simulator") = "NgSpice",
+        py::arg("frequency") = py::none(),
+        py::arg("temperature") = py::none(),
         R"pbdoc(
-        Export a magnetic component as a SPICE-compatible subcircuit.
-        
-        Generates subcircuit netlist representation for circuit simulation.
-        
+        Export a magnetic component as a subcircuit for a circuit simulator.
+
         Args:
             magnetic_json: JSON object containing magnetic component specification.
-            subcircuit_type: Type of subcircuit model to generate.
-        
+            simulator: Target simulator, by MKF name: "NgSpice" (default, a SPICE
+                ".subckt"), "LtSpice", "SIMBA", "NL5" or "PLECS". Any other name raises.
+            frequency: Frequency in Hz at which frequency-dependent elements are fitted.
+                Omitted: MKF's measurement frequency.
+            temperature: Temperature in Celsius for the model. Omitted: MKF's ambient temperature.
+
         Returns:
-            String containing the subcircuit definition.
+            String containing the subcircuit in the simulator's own format.
         )pbdoc",
         py::call_guard<py::gil_scoped_release>());
     
@@ -876,7 +905,8 @@ void register_simulation_bindings(py::module& m) {
     m.def("export_magnetic_as_symbol", &export_magnetic_as_symbol,
         py::arg("magnetic_json"),
         py::arg("inputs_json"),
-        "Export a magnetic component as a circuit simulator symbol.",
+        py::arg("simulator") = "SIMBA",
+        "Export a magnetic component as a circuit simulator symbol. simulator: SIMBA (default), NgSpice, LtSpice, NL5 or PLECS.",
         py::call_guard<py::gil_scoped_release>());
 }
 

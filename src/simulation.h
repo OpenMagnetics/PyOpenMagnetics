@@ -12,7 +12,7 @@ json analyze_results(json masJson);
 json build_datasheet(json inputsJson, json magneticJson, json modelsData);
 
 // Export
-std::string export_magnetic_as_subcircuit(json magneticJson);
+std::string export_magnetic_as_subcircuit(json magneticJson, std::string simulator, std::optional<double> frequency, std::optional<double> temperature);
 
 // Autocomplete
 json mas_autocomplete(json masJson, json configuration);
@@ -55,7 +55,7 @@ json calculate_coupling_coefficient_matrix(json magneticJson, double frequency, 
 json calculate_leakage_inductance_matrix(json magneticJson, double frequency, json modelsData);
 
 // Export
-json export_magnetic_as_symbol(json magneticJson, json inputsJson);
+json export_magnetic_as_symbol(json magneticJson, json inputsJson, std::string simulator);
 
 void register_simulation_bindings(py::module& m);
 

@@ -724,8 +724,17 @@ def extract_operating_point(
     """Extract operating point from SPICE simulation results."""
     ...
 
-def export_magnetic_as_subcircuit(magnetic: Magnetic) -> str:
-    """Export magnetic as SPICE subcircuit string."""
+def export_magnetic_as_subcircuit(
+    magnetic_json: Magnetic,
+    simulator: str = "NgSpice",
+    frequency: Optional[float] = None,
+    temperature: Optional[float] = None,
+) -> str:
+    """Export magnetic as a subcircuit for a circuit simulator.
+
+    simulator: "NgSpice" (default), "LtSpice", "SIMBA", "NL5" or "PLECS"; any other name raises.
+    frequency (Hz) and temperature (C) default to MKF's measurement frequency and ambient temperature.
+    """
     ...
 
 # =============================================================================
