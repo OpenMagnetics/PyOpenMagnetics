@@ -13,7 +13,7 @@ on:
         default: false
         type: boolean
       publish_to_pypi:
-        description: 'Publish to real PyPI instead of TestPyPI (use to rebuild a failed release without recreating the GitHub release/tag)'
+        description: 'Publish to PyPI (off: a trial build, the packages stay on the run as downloads)'
         required: false
         default: false
         type: boolean
@@ -137,14 +137,12 @@ jobs:
           skip-existing: true
           packages-dir: wheelhouse/
 
-      - name: Publish Linux wheels to TestPyPI
+      - name: Keep Linux wheels on the run (trial build, nothing published)
         if: github.event_name == 'workflow_dispatch' && !inputs.publish_to_pypi
-        uses: pypa/gh-action-pypi-publish@release/v1
+        uses: actions/upload-artifact@v4
         with:
-          repository-url: https://test.pypi.org/legacy/
-          password: ${{ secrets.TEST_PYPI_API_TOKEN }}
-          skip-existing: true
-          packages-dir: wheelhouse/
+          name: linux-${{ matrix.python }}
+          path: wheelhouse/
 
   # Build and publish Windows wheels independently
   build_and_publish_windows:
@@ -229,12 +227,12 @@ jobs:
           TWINE_USERNAME: __token__
           TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
 
-      - name: Publish Windows wheels to TestPyPI
+      - name: Keep Windows wheels on the run (trial build, nothing published)
         if: github.event_name == 'workflow_dispatch' && !inputs.publish_to_pypi
-        run: python -m twine upload --skip-existing --repository-url https://test.pypi.org/legacy/ wheelhouse/*.whl
-        env:
-          TWINE_USERNAME: __token__
-          TWINE_PASSWORD: ${{ secrets.TEST_PYPI_API_TOKEN }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-${{ matrix.python }}
+          path: wheelhouse/
 
   # Build and publish macOS wheels independently
   build_and_publish_macos:
@@ -322,12 +320,12 @@ jobs:
           TWINE_USERNAME: __token__
           TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
 
-      - name: Publish macOS wheels to TestPyPI
+      - name: Keep macOS wheels on the run (trial build, nothing published)
         if: github.event_name == 'workflow_dispatch' && !inputs.publish_to_pypi
-        run: python -m twine upload --skip-existing --repository-url https://test.pypi.org/legacy/ wheelhouse/*.whl
-        env:
-          TWINE_USERNAME: __token__
-          TWINE_PASSWORD: ${{ secrets.TEST_PYPI_API_TOKEN }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-${{ matrix.python }}
+          path: wheelhouse/
 
   # Build and publish source distribution independently
   build_and_publish_sdist:
@@ -388,11 +386,9 @@ jobs:
           skip-existing: true
           packages-dir: dist/
 
-      - name: Publish sdist to TestPyPI
+      - name: Keep sdist on the run (trial build, nothing published)
         if: github.event_name == 'workflow_dispatch' && !inputs.publish_to_pypi
-        uses: pypa/gh-action-pypi-publish@release/v1
+        uses: actions/upload-artifact@v4
         with:
-          repository-url: https://test.pypi.org/legacy/
-          password: ${{ secrets.TEST_PYPI_API_TOKEN }}
-          skip-existing: true
-          packages-dir: dist/
+          name: sdist
+          path: dist/
