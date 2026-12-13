@@ -584,6 +584,9 @@ if(NOT KIRCHHOFF_KELVIN_DIR)
     endif()
     set(KIRCHHOFF_KELVIN_DIR "${kirchhoff_kelvin_SOURCE_DIR}")
 endif()
+# The wheels carry no simulator, as none has so far (their ngspice calls throw "built without libngspice"): Kirchhoff's
+# bundled ngspice builds on Linux and, with MSYS2, on Windows, not on macOS, and this package does not ship its library.
+option(PYOM_ENABLE_NGSPICE "Build Kirchhoff with its bundled ngspice (a local build: the wheel does not ship the library)" OFF)
 ExternalProject_Add(kirchhoff_ext
     ${_kirchhoff_src}
     PREFIX "${CMAKE_BINARY_DIR}/kirchhoff-ext-prefix"
@@ -592,7 +595,7 @@ ExternalProject_Add(kirchhoff_ext
         -DCMAKE_BUILD_TYPE=Release
         -DKIRCHHOFF_BUILD_SHARED_API=ON   # emit libKirchhoffApi.so (string facade, hidden internals)
         -DKIRCHHOFF_BUILD_PYBIND=OFF
-        -DENABLE_NGSPICE=ON               # KH carries the simulator MKF stopped building
+        -DENABLE_NGSPICE=${PYOM_ENABLE_NGSPICE}
         -DKELVIN_DIR=${KIRCHHOFF_KELVIN_DIR}  # Kelvin source (fetched above or a local checkout)
     # Build ONLY the KirchhoffApi shared lib (+ its dependency chain), not Kirchhoff's standalone
     # test/example executables. The wheel needs only the facade lib, and those demos/tests use POSIX
