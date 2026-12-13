@@ -596,6 +596,7 @@ ExternalProject_Add(kirchhoff_ext
         -DKIRCHHOFF_BUILD_SHARED_API=ON   # emit libKirchhoffApi.so (string facade, hidden internals)
         -DKIRCHHOFF_BUILD_PYBIND=OFF
         -DENABLE_NGSPICE=${PYOM_ENABLE_NGSPICE}
+        -DMKF_DIR=${MKF_DIR}              # this MKF supplies the shared WaveformProcessor, not the older commit Kirchhoff pins
         -DKELVIN_DIR=${KIRCHHOFF_KELVIN_DIR}  # Kelvin source (fetched above or a local checkout)
     # Build ONLY the KirchhoffApi shared lib (+ its dependency chain), not Kirchhoff's standalone
     # test/example executables. The wheel needs only the facade lib, and those demos/tests use POSIX
