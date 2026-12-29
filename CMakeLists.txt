@@ -43,6 +43,12 @@ else ()
     set(CMAKE_CXX_FLAGS_RELWITHDEBINFO "-O2 -DNDEBUG -fno-omit-frame-pointer")
 endif()
 
+# quicktype is pinned here, and the globally installed one is not used: 24 and later name the MAS classes differently
+# (ColumnElement -> ColumnData), and the code of MKF and of these bindings uses the names below. 23.2.6 generates the same
+# classes as the 23.0.170 MKF pins, with the enum's name in its error messages (23.0.170 prints "[object Object]").
+set(QUICKTYPE_VERSION "23.2.6" CACHE STRING "Pinned quicktype version (24 and later rename the MAS classes)")
+set(QUICKTYPE_CMD npx -y quicktype@${QUICKTYPE_VERSION})
+
 SET(MAS_DIRECTORY "${CMAKE_BINARY_DIR}/MAS/")
 # quicktype does not create the output directory; a FRESH build dir has no MAS/ yet
 # (mirrors the CAS_DIRECTORY MAKE_DIRECTORY below).
@@ -289,7 +295,7 @@ add_custom_command(
   OUTPUT "${MAS_DIRECTORY}/MAS.hpp"
   # Force regeneration by removing output first
   COMMAND ${CMAKE_COMMAND} -E remove -f ${MAS_DIRECTORY}/MAS.hpp
-  COMMAND quicktype -l c++ -s schema ${MAS_DIR}/schemas/MAS.json
+  COMMAND ${QUICKTYPE_CMD} -l c++ -s schema ${MAS_DIR}/schemas/MAS.json
     # PEAS schemas: MAS main ($id https://psma.com/mas/...) now $refs shared
     # PEAS primitives (https://psma.com/peas/...). quicktype resolves those
     # external $refs by $id from sources passed with -S, so the PEAS schemas
@@ -393,7 +399,7 @@ file(MAKE_DIRECTORY "${CAS_DIRECTORY}")
 add_custom_command(
   OUTPUT "${CAS_DIRECTORY}/CAS.hpp"
   COMMAND ${CMAKE_COMMAND} -E remove -f "${CAS_DIRECTORY}/CAS.hpp"
-  COMMAND quicktype -l c++ -s schema ${CAS_DIR}/schemas/inputs.json
+  COMMAND ${QUICKTYPE_CMD} -l c++ -s schema ${CAS_DIR}/schemas/inputs.json
     -S ${CAS_DIR}/schemas/inputs/designRequirements.json
     # designRequirements.allowedTechnologies $refs ../capacitor.json#/$defs/technology; feed it as a
     # source so Windows quicktype resolves it by $id (relative file-URI resolution fails on Windows).
