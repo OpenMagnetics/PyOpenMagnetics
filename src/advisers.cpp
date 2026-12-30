@@ -300,6 +300,10 @@ json calculate_advised_magnetics_from_cache(json inputsJson, json filterFlowJson
         json result;
         json masJson;
         to_json(masJson, masMagnetic);
+        if (!simulateResults) {
+            // The loss filters leave the losses they ranked by in the Mas; they are not the simulation's (ABT #1562).
+            masJson["outputs"] = json::array();
+        }
         result["mas"] = masJson;
         result["scoring"] = scoring;
         if (name && scoringsPerFilter.count(*name)) {

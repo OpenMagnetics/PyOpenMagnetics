@@ -71,7 +71,7 @@ jobs:
         env:
           MAS_SCHEMAS_DIR: ${{ runner.temp }}/MAS/schemas
         run: |
-          pytest tests/ -v --tb=short
+          pytest tests/ -v --tb=short --showlocals
         continue-on-error: true  # Some tests may require specific data files
 
   build_check:
