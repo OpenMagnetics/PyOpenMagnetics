@@ -66,7 +66,7 @@ void clear_logs() {
 
 void log_message(std::string level, std::string message, std::string module) {
     auto& logger = OpenMagnetics::Logger::getInstance();
-    logger.log(parse_log_level(level), module, message);
+    logger.log_from_script(parse_log_level(level), module, message);
 }
 
 void register_logging_bindings(py::module& m) {
@@ -178,7 +178,8 @@ void register_logging_bindings(py::module& m) {
         Args:
             level: Log level (TRACE, DEBUG, INFO, WARNING, ERROR, CRITICAL)
             message: The message to log
-            module: Optional module name for categorization
+            module: Optional name for the source of the entry. The log shows entries from Python as
+                "Your script" or "Your script: <module>", never as entries of the engine.
         
         Example:
             >>> PyOpenMagnetics.log_message("INFO", "Starting calculation")
