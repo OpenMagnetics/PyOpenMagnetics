@@ -115,7 +115,7 @@ SAMPLES = {
           "primarySeriesInductance": 30e-6, "primaryResonantCapacitance": 1.0 / ((2 * math.pi * 200e3) ** 2 * 30e-6),
           "operatingPoints": [op([48.0], [10.0], 200e3, powerFlowDirection="forward", phaseShiftDegrees=0.0)]}),
  "seriesResonant": ("src", {"inputVoltage": {"minimum": 380, "nominal": 400, "maximum": 420},
-          "minSwitchingFrequency": 100e3, "maxSwitchingFrequency": 180e3, "resonantFrequency": 110e3,
+          "minSwitchingFrequency": 100e3, "maxSwitchingFrequency": 210e3, "resonantFrequency": 110e3,
           "qualityFactor": 2.0, "efficiency": 0.95, "bridgeType": "fullBridge", "rectifierType": "fullBridgeDiode",
           "isolated": True, "useSynchronousRectifier": False,
           "seriesInductance": 60e-6, "resonantCapacitance": 1.0 / ((2 * math.pi * 110e3) ** 2 * 60e-6),
