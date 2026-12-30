@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, windows-2022, macos-14]
+        os: [ubuntu-22.04, windows-2022, macos-15]
         # Track every CPython that publish.yml ships a wheel for (cp310-cp314),
         # so a version we distribute is never untested. 3.14 was added after a
         # Windows user on 3.14 hit the sdist fallback: no cp314 wheel existed,
@@ -62,7 +62,14 @@ jobs:
         run: |
           python -c "import PyOpenMagnetics; print('PyOpenMagnetics loaded with', len(dir(PyOpenMagnetics)), 'functions')"
 
+      - name: Fetch the MAS schemas the tests walk
+        # Without them test_mas_schema_walk.py fails to import, pytest stops at collection and NO test runs, while
+        # continue-on-error below still shows the job green.
+        run: git clone --depth 1 https://github.com/OpenMagnetics/MAS.git "${{ runner.temp }}/MAS"
+
       - name: Run tests
+        env:
+          MAS_SCHEMAS_DIR: ${{ runner.temp }}/MAS/schemas
         run: |
           pytest tests/ -v --tb=short
         continue-on-error: true  # Some tests may require specific data files
