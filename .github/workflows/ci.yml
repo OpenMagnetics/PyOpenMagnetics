@@ -55,7 +55,9 @@ jobs:
           pip install build pytest
 
       - name: Build and install package
+        # macOS: 2 jobs, as in publish.yml; ninja's default swaps the 7 GB runner and the job runs into the 6 h limit.
         run: |
+          ${{ runner.os == 'macOS' && 'export CMAKE_BUILD_PARALLEL_LEVEL=2' || '' }}
           pip install .
 
       - name: Verify installation

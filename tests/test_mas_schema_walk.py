@@ -167,9 +167,12 @@ SCHEMA_GAPS = {("commonModeChoke", "maximumDcResistance"), ("differentialModeCho
 
 # Probe per property: ("effect", altered value) | ("constraint", violating value) | ("inactive", reason).
 # Operating-point properties are written "operatingPoints[].<name>".
+# In the buck family the inductor carries the output current: a stated efficiency rates the input switch only, which neither the
+# MAS inputs nor the ideal deck show. Kirchhoff's own test covers it ("The input switch of the buck family ...").
+INPUT_SWITCH_ONLY = ("inactive", "rates the input switch, which is not part of the MAS inputs or the ideal deck")
 PROBES = {
     "buck": {"diodeVoltageDrop": ("effect", 1.2), "maximumSwitchCurrent": ("constraint", 1.0),
-             "currentRippleRatio": ("effect", 0.1), "efficiency": ("effect", 0.8)},
+             "currentRippleRatio": ("effect", 0.1), "efficiency": INPUT_SWITCH_ONLY},
     "boost": {"diodeVoltageDrop": ("effect", 1.2), "maximumSwitchCurrent": ("constraint", 1.5),
               "currentRippleRatio": ("effect", 0.1), "efficiency": ("effect", 0.8)},
     "flyback": {"diodeVoltageDrop": ("effect", 1.2), "maximumDrainSourceVoltage": ("constraint", 60.0),
@@ -182,9 +185,9 @@ PROBES = {
                  "dutyCycle": ("effect", 0.35), "maximumSwitchCurrent": ("constraint", 0.5),
                  "maximumDrainSourceVoltage": ("constraint", 60.0), "efficiency": ("effect", 0.8)},
     "isolatedBuck": {"diodeVoltageDrop": ("effect", 1.2), "maximumSwitchCurrent": ("constraint", 0.5),
-                     "currentRippleRatio": ("effect", 0.1), "efficiency": ("effect", 0.8)},
+                     "currentRippleRatio": ("effect", 0.1), "efficiency": INPUT_SWITCH_ONLY},
     "isolatedBuckBoost": {"diodeVoltageDrop": ("effect", 1.2), "maximumSwitchCurrent": ("constraint", 0.5),
-                          "currentRippleRatio": ("effect", 0.1), "efficiency": ("effect", 0.8)},
+                          "currentRippleRatio": ("effect", 0.1), "efficiency": INPUT_SWITCH_ONLY},
     "sepic": {"diodeVoltageDrop": ("effect", 1.2), "maximumSwitchCurrent": ("constraint", 0.5),
               "currentRippleRatio": ("effect", 0.1), "efficiency": ("effect", 0.8),
               "synchronousRectifier": ("effect", True), "coupledInductor": ("effect", True),
@@ -203,7 +206,7 @@ PROBES = {
             "couplingCapacitanceSecondary": ("inactive", "the schema uses it only when isolated=true"),
             "operatingPoints[].powerFlow": ("effect", "reverse")},
     "fourSwitchBuckBoost": {"maximumSwitchCurrent": ("constraint", 1.0), "currentRippleRatio": ("effect", 0.1),
-                            "outputVoltageRippleRatio": ("effect", 0.002), "efficiency": ("effect", 0.8),
+                            "outputVoltageRippleRatio": ("effect", 0.002), "efficiency": INPUT_SWITCH_ONLY,
                             "controlMode": ("constraint", "averageCurrent"),
                             "transitionMode": ("inactive", "the buck-boost band only; this 24 V -> 12 V point is in the buck region"),
                             "bidirectional": ("inactive", "a capability flag: the schema's operating points cannot request reverse flow"),
