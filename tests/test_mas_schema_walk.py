@@ -254,7 +254,8 @@ PROBES = {
     "seriesResonant": {"minSwitchingFrequency": ("constraint", 115e3), "maxSwitchingFrequency": ("constraint", 105e3),
                        "resonantFrequency": ("constraint", 100e3),
                        "qualityFactor": ("inactive", "the schema: seriesInductance/resonantCapacitance override the Q derivation"),
-                       "efficiency": ("effect", 0.8), "bridgeType": ("effect", "halfBridge"),
+                       # the turns ratio carries the efficiency: a lower one needs a frequency above the sample's band
+                       "efficiency": ("effect", 1.0), "bridgeType": ("effect", "halfBridge"),
                        "rectifierType": ("effect", "centerTappedDiode"), "isolated": ("constraint", False),
                        "useSynchronousRectifier": ("constraint", True),
                        # both are given: moving one alone detunes the tank off the operating frequency
