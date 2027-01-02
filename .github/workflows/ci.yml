@@ -65,8 +65,7 @@ jobs:
           python -c "import PyOpenMagnetics; print('PyOpenMagnetics loaded with', len(dir(PyOpenMagnetics)), 'functions')"
 
       - name: Fetch the MAS schemas the tests walk
-        # Without them test_mas_schema_walk.py fails to import, pytest stops at collection and NO test runs, while
-        # continue-on-error below still shows the job green.
+        # Without them test_mas_schema_walk.py fails to import, pytest stops at collection and NO test runs.
         run: git clone --depth 1 https://github.com/OpenMagnetics/MAS.git "${{ runner.temp }}/MAS"
 
       - name: Run tests
@@ -74,7 +73,6 @@ jobs:
           MAS_SCHEMAS_DIR: ${{ runner.temp }}/MAS/schemas
         run: |
           pytest tests/ -v --tb=short --showlocals
-        continue-on-error: true  # Some tests may require specific data files
 
   build_check:
     name: Build check
